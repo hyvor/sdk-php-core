@@ -52,7 +52,7 @@ final class Transport
      */
     public function denormalize(array $data, string $class): object
     {
-        return $this->serializer->denormalize($data, $class, null);
+        return $this->serializer->denormalize($data, $class, 'json');
     }
 
     /**
@@ -64,7 +64,7 @@ final class Transport
     public function denormalizeList(array $data, string $class): array
     {
         /** @var T[] $list */
-        $list = $this->serializer->denormalize($data, $class . '[]', null);
+        $list = $this->serializer->denormalize($data, $class . '[]', 'json');
 
         return $list;
     }
@@ -114,7 +114,7 @@ final class Transport
      * uploads (e.g. `POST /media/image`).
      *
      * @param array<string, scalar|null> $fields
-     * @param array<string, UploadedFile> $files
+     * @param array<string, UploadedFile|null> $files
      * @param array<string, string> $extraHeaders
      * @return array<mixed>
      *
@@ -179,7 +179,7 @@ final class Transport
             throw $exception;
         }
 
-        throw $lastException ?? new NetworkException('Request failed after retries.');
+        throw $lastException;
     }
 
     /**
@@ -207,7 +207,7 @@ final class Transport
 
     /**
      * @param array<string, scalar|null> $fields
-     * @param array<string, UploadedFile> $files
+     * @param array<string, UploadedFile|null> $files
      * @param array<string, string> $extraHeaders
      */
     private function buildMultipartRequest(

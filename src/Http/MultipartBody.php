@@ -14,7 +14,7 @@ final class MultipartBody
 {
     /**
      * @param array<string, scalar|null> $fields
-     * @param array<string, UploadedFile> $files
+     * @param array<string, UploadedFile|null> $files
      * @return array{0: string, 1: string} [boundary, body]
      */
     public static function build(array $fields, array $files): array
@@ -33,6 +33,10 @@ final class MultipartBody
         }
 
         foreach ($files as $name => $file) {
+            if ($file === null) {
+                continue;
+            }
+
             $body .= "--{$boundary}\r\n";
             $body .= "Content-Disposition: form-data; name=\"{$name}\"; filename=\"{$file->filename}\"\r\n";
             $body .= "Content-Type: {$file->contentType}\r\n\r\n";
